@@ -1,0 +1,289 @@
+/* ========================================
+   Huey Creative Workspace - Custom Styles
+   ======================================== */
+
+/* --- Brand --- */
+.huey-brand {
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+    color: #f8c444;
+}
+
+/* --- Workspace Layout --- */
+.workspace-container {
+    display: flex;
+    height: calc(100vh - 56px);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.workspace-pane {
+    overflow: hidden;
+    transition: flex 0.3s ease, opacity 0.3s ease, width 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.pane-content {
+    overflow-y: auto;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.pane-title {
+    font-weight: 600;
+    color: #333;
+}
+
+/* --- Dual View (default) --- */
+.workspace-container.view-dual .notes-pane {
+    flex: 1 1 50%;
+    border-right: 1px solid #dee2e6;
+}
+
+.workspace-container.view-dual .moodboard-pane {
+    flex: 1 1 50%;
+}
+
+/* --- Notes Only View --- */
+.workspace-container.view-notes .notes-pane {
+    flex: 1 1 100%;
+}
+
+.workspace-container.view-notes .moodboard-pane {
+    flex: 0 0 0%;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    width: 0;
+    padding: 0;
+}
+
+/* --- Moodboard Only View --- */
+.workspace-container.view-moodboard .moodboard-pane {
+    flex: 1 1 100%;
+}
+
+.workspace-container.view-moodboard .notes-pane {
+    flex: 0 0 0%;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    width: 0;
+    padding: 0;
+}
+
+/* --- Notes Panel --- */
+.notes-textarea {
+    flex: 1 1 auto;
+    min-height: 150px;
+    resize: none;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* --- Deadline Form & List --- */
+.deadline-form .input-group {
+    flex-wrap: nowrap;
+}
+
+.deadline-list {
+    flex: 0 1 auto;
+    overflow-y: auto;
+    max-height: 300px;
+}
+
+.deadline-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.4rem;
+    border-radius: 6px;
+    background: #f8f9fa;
+    border-left: 4px solid #6c757d;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+}
+
+.deadline-item:hover {
+    background: #e9ecef;
+}
+
+.deadline-item.due-soon {
+    border-left-color: #ffc107;
+    background: #fff8e1;
+}
+
+.deadline-item.due-soon:hover {
+    background: #fff3cd;
+}
+
+.deadline-item.overdue {
+    border-left-color: #dc3545;
+    background: #fdecea;
+}
+
+.deadline-item.overdue:hover {
+    background: #f8d7da;
+}
+
+.deadline-item-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.deadline-item-title {
+    font-weight: 500;
+}
+
+.deadline-item-date {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.deadline-item .btn-delete {
+    border: none;
+    background: transparent;
+    color: #dc3545;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 0 0.3rem;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.deadline-item .btn-delete:hover {
+    opacity: 1;
+}
+
+/* --- Moodboard Canvas --- */
+.moodboard-canvas {
+    position: relative;
+    min-height: 400px;
+    border: 2px dashed #dee2e6;
+    border-radius: 8px;
+    background: #fafbfc;
+    overflow: hidden;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.moodboard-canvas.drag-over {
+    border-color: #0d6efd;
+    background: #e8f0fe;
+}
+
+/* --- Moodboard Items (images and swatches) --- */
+.moodboard-item {
+    position: absolute;
+    cursor: grab;
+    user-select: none;
+    transition: box-shadow 0.2s;
+    z-index: 1;
+}
+
+.moodboard-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 10;
+}
+
+.moodboard-item.dragging {
+    cursor: grabbing;
+    opacity: 0.85;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    z-index: 100;
+}
+
+.moodboard-item-image {
+    max-width: 200px;
+    max-height: 200px;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    display: block;
+    pointer-events: none;
+}
+
+.moodboard-item-swatch {
+    width: 80px;
+    height: 80px;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    border: 2px solid rgba(0, 0, 0, 0.08);
+}
+
+/* --- Empty State --- */
+.empty-state {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+    color: #adb5bd;
+}
+
+.empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state-text {
+    font-size: 0.9rem;
+    font-style: italic;
+    color: #adb5bd;
+}
+
+/* --- View Toggle Active State --- */
+.view-toggle.active {
+    background-color: #f8c444 !important;
+    border-color: #f8c444 !important;
+    color: #212529 !important;
+}
+
+/* --- Responsive Breakpoints --- */
+@media (max-width: 768px) {
+    .workspace-container {
+        flex-direction: column;
+    }
+
+    .workspace-container.view-dual .notes-pane,
+    .workspace-container.view-dual .moodboard-pane {
+        flex: 1 1 50%;
+        border-right: none;
+    }
+
+    .workspace-container.view-dual .notes-pane {
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .moodboard-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .moodboard-toolbar .input-group {
+        max-width: 100% !important;
+    }
+
+    .navbar .btn-group {
+        flex-wrap: nowrap;
+    }
+
+    .navbar .btn-group .btn {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .deadline-form .input-group {
+        flex-wrap: wrap;
+    }
+
+    .deadline-form .input-group > * {
+        flex: 1 1 100%;
+        margin-bottom: 0.25rem;
+        border-radius: 4px !important;
+    }
+}

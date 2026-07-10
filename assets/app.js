@@ -12,8 +12,7 @@ class StorageManager {
         this.STORE_NAME = 'blobs';
         this.DB_VERSION = 1;
         this.db = null;
-        this._saveTimer = null;
-        this._pendingSave = null;
+        this._pendingSaves = new Map(); // per-key: { timer, value }
         this._saveDelay = 30; // debounce delay in ms (under 50ms target)
     }
 
@@ -70,29 +69,28 @@ class StorageManager {
         localStorage.removeItem(key);
     }
 
-    // Debounced save helper
+    // Debounced save helper (per-key timers to avoid clobbering concurrent saves)
     debouncedSave(key, value) {
-        if (this._saveTimer) {
-            clearTimeout(this._saveTimer);
+        const existing = this._pendingSaves.get(key);
+        if (existing && existing.timer) {
+            clearTimeout(existing.timer);
         }
-        this._pendingSave = { key, value };
-        this._saveTimer = setTimeout(() => {
+        const timer = setTimeout(() => {
             this.saveToLocal(key, value);
-            this._pendingSave = null;
-            this._saveTimer = null;
+            this._pendingSaves.delete(key);
         }, this._saveDelay);
+        this._pendingSaves.set(key, { timer, value });
     }
 
-    // Flush any pending debounced save synchronously (for beforeunload)
+    // Flush all pending debounced saves synchronously (for beforeunload)
     flushPendingSave() {
-        if (this._saveTimer) {
-            clearTimeout(this._saveTimer);
-            this._saveTimer = null;
+        for (const [key, entry] of this._pendingSaves) {
+            if (entry.timer) {
+                clearTimeout(entry.timer);
+            }
+            this.saveToLocal(key, entry.value);
         }
-        if (this._pendingSave) {
-            this.saveToLocal(this._pendingSave.key, this._pendingSave.value);
-            this._pendingSave = null;
-        }
+        this._pendingSaves.clear();
     }
 
     // IndexedDB image operations
@@ -183,7 +181,10 @@ class StorageManager {
         });
     }
 
-    // Remove orphaned blobs that have no matching metadata in localStorage
+    // Remove orphaned blobs that have no matching metadata in localStorage.
+    // NOTE: This runs during init() before MoodboardManager._loadItems(). The assumption
+    // is that _loadItems() only reads (never writes back a filtered list) at load time,
+    // so no ordering race exists between reconciliation and item loading.
     async reconcileOrphanedBlobs() {
         try {
             const blobIds = await this.getAllBlobIds();
@@ -350,6 +351,7 @@ class MoodboardManager {
     }
 
     // Resize image using an offscreen canvas to cap dimensions
+    // Preserves PNG/GIF transparency by detecting source MIME type
     _resizeImage(dataUrl, maxWidth, maxHeight) {
         return new Promise((resolve) => {
             const img = new Image();
@@ -370,10 +372,19 @@ class MoodboardManager {
                 canvas.width = width;
                 canvas.height = height;
                 const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, width, height);
 
-                // Use JPEG for photos (smaller), fallback quality 0.8
-                resolve(canvas.toDataURL('image/jpeg', 0.8));
+                // Detect source MIME type from data URL prefix
+                // Use PNG for non-JPEG inputs to preserve transparency
+                const isJpeg = /^data:image\/jpe?g/i.test(dataUrl);
+                if (isJpeg) {
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.8));
+                } else {
+                    // For PNG, GIF, WebP, etc. - use PNG to preserve alpha
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/png'));
+                }
             };
             img.onerror = () => {
                 // If resize fails, use original

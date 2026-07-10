@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huey - Creative Workspace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-sm navbar-dark bg-dark px-3">
+        <a class="navbar-brand fw-bold" href="#">
+            <span class="huey-brand">Huey</span>
+        </a>
+        <div class="d-flex align-items-center ms-auto">
+            <div class="btn-group btn-group-sm" role="group" aria-label="View toggle">
+                <button type="button" class="btn btn-outline-light view-toggle" data-view="notes">Notes Only</button>
+                <button type="button" class="btn btn-outline-light view-toggle active" data-view="dual">Dual View</button>
+                <button type="button" class="btn btn-outline-light view-toggle" data-view="moodboard">Moodboard Only</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Storage Quota Warning -->
+    <div id="storage-warning" class="alert alert-warning alert-dismissible fade d-none m-2" role="alert">
+        <strong>Storage Warning:</strong> You are approaching your browser's storage limit. Consider removing some images to free up space.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="workspace-container">
+        <!-- Notes Panel (Left Pane) -->
+        <section id="notes-panel" class="workspace-pane notes-pane">
+            <div class="pane-content p-3">
+                <h5 class="pane-title">Notes</h5>
+                <textarea id="notes-textarea" class="form-control notes-textarea" placeholder="Write your project notes here..."></textarea>
+
+                <hr>
+
+                <h5 class="pane-title">Deadlines</h5>
+                <form id="deadline-form" class="deadline-form mb-3">
+                    <div class="input-group input-group-sm">
+                        <input type="text" id="deadline-title" class="form-control" placeholder="Deadline title" required>
+                        <input type="date" id="deadline-date" class="form-control" required>
+                        <button type="submit" class="btn btn-primary">Add</button>
+                    </div>
+                </form>
+
+                <div id="deadline-list" class="deadline-list">
+                    <p class="empty-state-text text-muted" id="deadline-empty">No deadlines yet - add one to stay on track!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Moodboard Panel (Right Pane) -->
+        <section id="moodboard-panel" class="workspace-pane moodboard-pane">
+            <div class="pane-content p-3 d-flex flex-column h-100">
+                <!-- Moodboard Toolbar -->
+                <div class="moodboard-toolbar mb-2 d-flex align-items-center gap-2">
+                    <h5 class="pane-title mb-0 me-auto">Moodboard</h5>
+                    <div class="input-group input-group-sm" style="max-width: 240px;">
+                        <input type="text" id="color-hex-input" class="form-control" value="#FF6B6B" placeholder="#FF6B6B" maxlength="7">
+                        <button type="button" id="add-swatch-btn" class="btn btn-outline-primary">Add Color Swatch</button>
+                    </div>
+                </div>
+
+                <!-- Moodboard Canvas -->
+                <div id="moodboard-canvas" class="moodboard-canvas flex-grow-1">
+                    <div id="moodboard-empty" class="empty-state">
+                        <div class="empty-state-icon">&#127912;</div>
+                        <p class="empty-state-text">Drag images here or add color swatches to start your moodboard!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Remove all PHP/SQL backend files and reconfigure the project as a pure frontend application. Update README and .gitignore to reflect the new architecture.",
+  "status": "completed",
+  "steps": [
+    "Delete the api/ directory (moodboard.php, notes.php, upload.php)",
+    "Delete the db/ directory (huey.sqlite, migrate.php, schema.sql)",
+    "Delete the includes/ directory (db.php)",
+    "Delete the uploads/ directory and .gitkeep",
+    "Remove the old .agents/tasks/task-huey-workspace-app/ directory",
+    "Update .gitignore to remove PHP/SQLite-specific entries and add entries appropriate for a static frontend project",
+    "Update README.md to describe the new frontend-only architecture, how to open the app (just open index.html), and the new project structure"
+  ],
+  "acceptance_criteria": [
+    "No PHP files exist anywhere in the repository",
+    "No SQL files or SQLite databases exist in the repository",
+    "No uploads/ directory exists",
+    ".gitignore is updated for a frontend-only project",
+    "README.md accurately describes the new frontend-only application"
+  ],
+  "verification": [
+    "Run: find /projects/sandbox/kiro-web-huey -name '*.php' -o -name '*.sql' -o -name '*.sqlite' | wc -l (should be 0)",
+    "Confirm README.md mentions opening index.html in a browser and does NOT mention PHP"
+  ],
+  "blocked_reason": null,
+  "findings": "All PHP/SQL/SQLite files removed successfully. db/huey.sqlite was already gitignored so only needed disk deletion. The assets/ directory already existed (empty) and was preserved for FEAT-002."
+}

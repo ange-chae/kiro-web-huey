@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Huey - Creative Workspace for Student Artists
+
+Huey is a unified, single-page web workspace designed for college student artists. It features a dual-pane, toggleable interface that fuses rich-text note-taking and canvas-based moodboarding, allowing students to seamlessly cross-reference visual assets and project deadlines side by side.
+
+## Features
+
+- **Toggleable Split-Screen Layout:** Switch between Notes Only, Dual View, or Moodboard Only modes
+- **Drag-and-Drop Moodboard:** Drag local images and color swatches freely onto the canvas
+- **Project Notes & Deadlines:** Embed trackable project deadlines directly within workspace notes
+- **Color Palette Tool:** Generate customizable color blocks with a built-in hex color picker
+- **100% Client-Side:** All data stays on your machine with zero server dependencies
 
 ## Getting Started
 
-First, run the development server:
+No server, build tools, or installation required. Just open the app in your browser:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+1. Clone (or download) this repository
+2. Open `index.html` in any modern web browser
+
+That's it! The application runs entirely in the browser.
+
+## How It Works
+
+Huey is a pure frontend application. There is no server-side code and no external API dependencies. All user data (notes, deadlines, moodboard positions, images) is persisted locally in the browser using:
+
+- **localStorage** for settings, view preferences, note contents, and deadlines (stored as JSON strings)
+- **IndexedDB** for image blob storage and moodboard element configurations (positions, sizes)
+
+Because there is no backend, 100% of your data remains on your local machine. Nothing is transmitted over the network.
+
+## Technologies
+
+- HTML5
+- Bootstrap 5 (responsive layout, modals, form controls)
+- Vanilla JavaScript (application logic, Drag and Drop API, FileReader API)
+- CSS Flexbox/Grid (dynamic split-pane layout)
+- localStorage and IndexedDB (client-side persistence)
+
+## Project Structure
+
+```
+kiro-web-huey/
+├── index.html         # Main application entry point
+├── assets/            # Static assets
+│   ├── app.css        # Custom styles and split-pane layout
+│   └── app.js         # Application logic, drag-and-drop, persistence
+└── README.md          # This file
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Browser Compatibility
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Works in all modern browsers (Chrome, Firefox, Safari, Edge). Requires JavaScript enabled.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Storage Limitations
 
-## Learn More
+- localStorage has a browser-enforced quota of approximately 5MB
+- IndexedDB allows significantly more storage for image blobs
+- The app will warn users if storage limits are approached
 
-To learn more about Next.js, take a look at the following resources:
+## License
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT

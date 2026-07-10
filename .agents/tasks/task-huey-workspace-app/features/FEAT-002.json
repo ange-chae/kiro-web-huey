@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Build the complete PHP REST API backend with CRUD endpoints for notes, moodboard items, and image uploads. All endpoints return JSON, use PDO prepared statements, and handle errors gracefully.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create api/notes.php - handles GET (list all or single by ?id=), POST (create note with title, content, deadline), PUT (update note by id), DELETE (delete note by id). Return JSON responses with appropriate HTTP status codes. Use includes/db.php for database access.",
     "Create api/moodboard.php - handles GET (list items, optionally filtered by ?note_id=), POST (create item with note_id, item_type, asset_path_or_value, pos_x, pos_y, width, height), PUT (update item position/size by id - support partial updates for pos_x, pos_y, width, height), DELETE (delete item by id). Return JSON responses.",
@@ -30,5 +30,5 @@
     "Start PHP server and test: php -S localhost:8001 & sleep 1 && curl -s -X POST -H 'Content-Type: application/json' -d '{\"title\":\"Test Note\",\"content\":\"Hello\",\"deadline\":\"2025-12-31\"}' http://localhost:8001/api/notes.php && curl -s http://localhost:8001/api/notes.php && kill %1"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All three API endpoints (notes, moodboard, upload) pass syntax checks and integration tests. Notes CRUD with proper 201/400/404/405 status codes. Moodboard supports partial updates for position/size fields. Upload endpoint validates mime types with finfo and returns 413 for oversized files (handles both PHP ini limit errors and in-code size check). CORS headers and OPTIONS preflight handled on all endpoints. The default PHP upload_max_filesize is 2MB so the in-code 5MB check only applies if PHP is configured with a higher limit; for files exceeding the PHP ini limit, we return 413 via UPLOAD_ERR_INI_SIZE detection."
 }

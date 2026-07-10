@@ -1,72 +1,61 @@
 # Huey - Creative Workspace for Student Artists
 
-Huey is a web-based creative workspace designed for student artists. It provides tools for managing project notes, deadlines, and visual moodboards in a single, intuitive interface.
+Huey is a unified, single-page web workspace designed for college student artists. It features a dual-pane, toggleable interface that fuses rich-text note-taking and canvas-based moodboarding, allowing students to seamlessly cross-reference visual assets and project deadlines side by side.
 
 ## Features
 
-- Create and manage project notes with deadlines
-- Build visual moodboards with images and color palettes
-- Drag-and-drop interface for organizing moodboard items
-- Simple, responsive design powered by Bootstrap
+- **Toggleable Split-Screen Layout:** Switch between Notes Only, Dual View, or Moodboard Only modes
+- **Drag-and-Drop Moodboard:** Drag local images and color swatches freely onto the canvas
+- **Project Notes & Deadlines:** Embed trackable project deadlines directly within workspace notes
+- **Color Palette Tool:** Generate customizable color blocks with a built-in hex color picker
+- **100% Client-Side:** All data stays on your machine with zero server dependencies
 
-## Requirements
+## Getting Started
 
-- PHP 8.0 or higher
-- SQLite 3 with PDO extension enabled
-- GD and fileinfo PHP extensions (for image uploads)
+No server, build tools, or installation required. Just open the app in your browser:
 
-## Setup
+1. Clone (or download) this repository
+2. Open `index.html` in any modern web browser
 
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   cd kiro-web-huey
-   ```
+That's it! The application runs entirely in the browser.
 
-2. Initialize the database:
-   ```bash
-   php db/migrate.php
-   ```
+## How It Works
 
-3. Start the development server:
-   ```bash
-   php -S localhost:8000
-   ```
+Huey is a pure frontend application. There is no server-side code and no external API dependencies. All user data (notes, deadlines, moodboard positions, images) is persisted locally in the browser using:
 
-4. Open your browser and navigate to `http://localhost:8000`
+- **localStorage** for settings, view preferences, note contents, and deadlines (stored as JSON strings)
+- **IndexedDB** for image blob storage and moodboard element configurations (positions, sizes)
+
+Because there is no backend, 100% of your data remains on your local machine. Nothing is transmitted over the network.
+
+## Technologies
+
+- HTML5
+- Bootstrap 5 (responsive layout, modals, form controls)
+- Vanilla JavaScript (application logic, Drag and Drop API, FileReader API)
+- CSS Flexbox/Grid (dynamic split-pane layout)
+- localStorage and IndexedDB (client-side persistence)
 
 ## Project Structure
 
 ```
 kiro-web-huey/
-├── index.php          # Main application entry point
-├── api/               # REST API endpoints
-│   ├── notes.php      # Notes CRUD operations
-│   ├── moodboard.php  # Moodboard items CRUD operations
-│   └── upload.php     # Image upload handler
-├── includes/          # Shared PHP utilities
-│   └── db.php         # Database connection helper
-├── db/                # Database files
-│   ├── schema.sql     # Database schema definition
-│   ├── migrate.php    # Database migration script
-│   └── huey.sqlite    # SQLite database (auto-generated)
-├── assets/            # Static assets (CSS, JS)
-│   ├── app.css        # Custom styles
-│   └── app.js         # Application JavaScript
-└── uploads/           # User-uploaded images
+├── index.html         # Main application entry point
+├── assets/            # Static assets
+│   ├── app.css        # Custom styles and split-pane layout
+│   └── app.js         # Application logic, drag-and-drop, persistence
+└── README.md          # This file
 ```
 
-## Development
+## Browser Compatibility
 
-The application uses PHP's built-in web server for development. No build tools or package managers are required.
+Works in all modern browsers (Chrome, Firefox, Safari, Edge). Requires JavaScript enabled.
 
-### Database
+## Storage Limitations
 
-The application uses SQLite for data storage. The database file is automatically created when you run the migration script. To reset the database, delete `db/huey.sqlite` and run `php db/migrate.php` again.
-
-### API Endpoints
-
-All API endpoints return JSON responses and are located in the `api/` directory.
+- localStorage has a browser-enforced quota of approximately 5MB
+- IndexedDB allows significantly more storage for image blobs
+- The app will warn users if storage limits are approached
 
 ## License
 

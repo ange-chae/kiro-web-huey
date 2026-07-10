@@ -1,0 +1,7 @@
+{
+  "task_id": "task-frontend-only-rebuild",
+  "task_description": "Remove PHP/SQL backend and rebuild as a pure frontend-only single-page creative workspace application using HTML5, Bootstrap 5, vanilla JavaScript, localStorage, and IndexedDB. Implements all 3 phases: interactive layout with view toggling, local persistence with file loading, and color picker polish.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

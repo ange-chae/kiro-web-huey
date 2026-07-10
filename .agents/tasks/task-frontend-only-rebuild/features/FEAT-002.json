@@ -1,0 +1,37 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Build the complete Huey Creative Workspace frontend application implementing all 3 phases: (1) Interactive layout with toggleable split-screen and drag-and-drop, (2) Local persistence with FileReader image loading and localStorage state engine, (3) Color picker tool and mascot/empty-state polish.",
+  "status": "pending",
+  "steps": [
+    "Create index.html with: Bootstrap 5 CDN link, responsive navbar with toggle button group (Notes Only / Dual View / Moodboard Only), split-pane layout using CSS Flexbox, notes panel with text area and deadline input section, moodboard canvas panel with drop zone, color swatch tool button with hex input, and links to assets/app.css and assets/app.js",
+    "Create assets/app.css with: custom styles for the split-pane layout, moodboard canvas styling, draggable element styles, color swatch block styles, responsive breakpoints, empty state styling with mascot placeholder, deadline list styling, and smooth transition animations for view toggling",
+    "Create assets/app.js implementing the Controller Layer with these modules: (a) ViewManager - handles toggling between Notes Only/Dual View/Moodboard Only, saves preference to localStorage, restores on load; (b) MoodboardManager - implements native HTML5 Drag and Drop API for the canvas, tracks x/y relative coordinates of every element, handles desktop file drops using FileReader to convert to data URLs, supports repositioning of placed elements via drag; (c) StorageManager - uses localStorage for notes text, deadlines JSON array, view preference, and moodboard item coordinates; uses IndexedDB for image blob storage with a 'huey-images' database and 'blobs' object store; implements auto-save on every change event with <50ms target; warns user when approaching storage quota; (d) NotesManager - handles note text input with auto-save, deadline form (title + date), renders deadline list sorted by date with upcoming indicators; (e) ColorSwatchTool - button to add new color block, hex color input for customization, generates draggable color blocks that can be placed on moodboard canvas, persists swatch positions; (f) App initialization - on DOMContentLoaded, initialize all managers, restore saved state from localStorage/IndexedDB, apply saved view preference",
+    "Add mascot/empty-state elements: when moodboard is empty show a friendly message encouraging the user to drag images or add color swatches; when deadline list is empty show encouraging text"
+  ],
+  "acceptance_criteria": [
+    "Opening index.html in a browser loads the full application without errors in the console",
+    "Toggle buttons switch between Notes Only, Dual View, and Moodboard Only views without page reload",
+    "View preference persists across page refreshes via localStorage",
+    "Dragging an image file from desktop onto the moodboard canvas displays it at the drop location",
+    "Images are stored in IndexedDB and persist across page refreshes",
+    "Notes text auto-saves to localStorage and restores on reload",
+    "Deadlines can be added with title and date, are stored in localStorage, and display in a sorted list",
+    "Color swatch tool creates draggable color blocks with customizable hex colors",
+    "Color swatches can be dragged and repositioned on the moodboard canvas",
+    "All moodboard element positions (images and swatches) persist across refreshes",
+    "Storage quota warning appears when approaching limits",
+    "Empty states show friendly mascot/placeholder messages"
+  ],
+  "verification": [
+    "Open index.html in a browser and confirm no JavaScript console errors",
+    "Verify the file structure: index.html exists at root, assets/app.css and assets/app.js exist",
+    "Confirm Bootstrap 5 CDN is referenced in index.html",
+    "Confirm no server-side code or dependencies exist",
+    "Grep for localStorage usage in assets/app.js",
+    "Grep for IndexedDB usage in assets/app.js",
+    "Grep for DragEvent or dragover/drop event handlers in assets/app.js"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

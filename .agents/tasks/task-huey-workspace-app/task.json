@@ -1,7 +1,0 @@
-{
-  "task_id": "task-huey-workspace-app",
-  "task_description": "Build a unified single-page web workspace for college student artists featuring a dual-pane toggleable interface combining rich-text notes with deadline tracking and a canvas-based moodboard with drag-and-drop image/color placement. PHP/SQLite backend, HTML5/Vanilla JS/Bootstrap frontend.",
-  "status": "in_progress",
-  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
-  "blocked_reason": null
-}

@@ -1,17 +1,10 @@
 "use client";
 
 import { Note } from "@/lib/storage";
+import { getDaysUntil } from "@/lib/dates";
 
 interface DeadlineAlertProps {
   deadlines: Note[];
-}
-
-function getDaysUntil(dateStr: string): number {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const deadline = new Date(dateStr);
-  deadline.setHours(0, 0, 0, 0);
-  return Math.ceil((deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 export default function DeadlineAlert({ deadlines }: DeadlineAlertProps) {

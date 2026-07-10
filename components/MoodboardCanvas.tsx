@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect, useCallback, useMemo } from "react";
 import { CanvasItem } from "@/lib/storage";
 import ColorSwatch from "./ColorSwatch";
 
@@ -9,6 +9,7 @@ interface MoodboardCanvasProps {
   onAddItem: (item: CanvasItem) => void;
   onRemoveItem: (id: string) => void;
   onUpdatePosition: (id: string, x: number, y: number) => void;
+  onUpdateItem: (id: string, updates: Partial<Omit<CanvasItem, "id">>) => void;
 }
 
 export default function MoodboardCanvas({
@@ -16,9 +17,13 @@ export default function MoodboardCanvas({
   onAddItem,
   onRemoveItem,
   onUpdatePosition,
+  onUpdateItem,
 }: MoodboardCanvasProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [objectUrls, setObjectUrls] = useState<Record<string, string>>({});
+  const urlCacheRef = useRef<Map<string, { blob: Blob; url: string }>>(
+    new Map()
+  );
   const draggingItem = useRef<{
     id: string;
     offsetX: number;
@@ -26,20 +31,60 @@ export default function MoodboardCanvas({
     el: HTMLElement;
   } | null>(null);
 
-  // Generate object URLs for image items with blob data
+  // Derive a stable fingerprint of image items so we only regenerate object
+  // URLs when the set of image blobs actually changes (not on position updates).
+  const imageBlobs = useMemo(() => {
+    return canvasItems
+      .filter((item) => item.type === "image" && item.blobData)
+      .map((item) => ({ id: item.id, blob: item.blobData! }));
+  }, [canvasItems]);
+
+  const imageBlobFingerprint = useMemo(() => {
+    return imageBlobs.map((ib) => ib.id).join(",");
+  }, [imageBlobs]);
+
+  // Generate object URLs incrementally: only create new URLs for new blobs,
+  // revoke URLs for removed blobs, and keep existing ones stable.
   useEffect(() => {
-    const urls: Record<string, string> = {};
-    canvasItems.forEach((item) => {
-      if (item.type === "image" && item.blobData) {
-        urls[item.id] = URL.createObjectURL(item.blobData);
+    const cache = urlCacheRef.current;
+    const currentIds = new Set(imageBlobs.map((ib) => ib.id));
+
+    // Revoke URLs for items that are no longer present
+    for (const [id, entry] of cache.entries()) {
+      if (!currentIds.has(id)) {
+        URL.revokeObjectURL(entry.url);
+        cache.delete(id);
       }
-    });
+    }
+
+    // Create URLs for new items or items whose blob reference changed
+    for (const { id, blob } of imageBlobs) {
+      const existing = cache.get(id);
+      if (!existing || existing.blob !== blob) {
+        if (existing) {
+          URL.revokeObjectURL(existing.url);
+        }
+        const url = URL.createObjectURL(blob);
+        cache.set(id, { blob, url });
+      }
+    }
+
+    // Build the new urls record from cache
+    const urls: Record<string, string> = {};
+    for (const [id, entry] of cache.entries()) {
+      urls[id] = entry.url;
+    }
     setObjectUrls(urls);
 
+    // Cleanup on unmount: revoke all remaining URLs
     return () => {
-      Object.values(urls).forEach((url) => URL.revokeObjectURL(url));
+      for (const entry of cache.values()) {
+        URL.revokeObjectURL(entry.url);
+      }
+      cache.clear();
     };
-  }, [canvasItems]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imageBlobFingerprint]);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -95,13 +140,9 @@ export default function MoodboardCanvas({
   };
 
   const handleColorChange = (id: string, color: string) => {
-    // Update via re-adding with new color (we reuse the add mechanism)
-    const item = canvasItems.find((i) => i.id === id);
-    if (item) {
-      const updated = { ...item, color };
-      onRemoveItem(id);
-      onAddItem(updated);
-    }
+    // Use a single put/update instead of delete-then-add to avoid data loss
+    // if the write fails partway through.
+    onUpdateItem(id, { color });
   };
 
   const handleImageMouseDown = (e: React.MouseEvent, id: string) => {

@@ -9,6 +9,7 @@ import {
   getCanvasItems,
   deleteCanvasItem,
   updateCanvasItemPosition,
+  updateCanvasItem,
   saveNote,
   getNotes,
   deleteNote,
@@ -39,33 +40,69 @@ export function useStorage() {
   }, []);
 
   const addCanvasItem = useCallback(async (item: CanvasItem) => {
-    await saveCanvasItem(item);
-    setCanvasItems((prev) => [...prev, item]);
+    try {
+      await saveCanvasItem(item);
+      setCanvasItems((prev) => [...prev, item]);
+    } catch (error) {
+      console.error("Failed to save canvas item:", error);
+    }
   }, []);
 
   const removeCanvasItem = useCallback(async (id: string) => {
-    await deleteCanvasItem(id);
-    setCanvasItems((prev) => prev.filter((item) => item.id !== id));
+    try {
+      await deleteCanvasItem(id);
+      setCanvasItems((prev) => prev.filter((item) => item.id !== id));
+    } catch (error) {
+      console.error("Failed to delete canvas item:", error);
+    }
   }, []);
 
   const updateItemPosition = useCallback(
     async (id: string, x: number, y: number) => {
-      await updateCanvasItemPosition(id, x, y);
-      setCanvasItems((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, x, y } : item))
-      );
+      try {
+        await updateCanvasItemPosition(id, x, y);
+        setCanvasItems((prev) =>
+          prev.map((item) => (item.id === id ? { ...item, x, y } : item))
+        );
+      } catch (error) {
+        console.error("Failed to update item position:", error);
+      }
+    },
+    []
+  );
+
+  const updateItem = useCallback(
+    async (id: string, updates: Partial<Omit<CanvasItem, "id">>) => {
+      try {
+        await updateCanvasItem(id, updates);
+        setCanvasItems((prev) =>
+          prev.map((item) =>
+            item.id === id ? { ...item, ...updates } : item
+          )
+        );
+      } catch (error) {
+        console.error("Failed to update canvas item:", error);
+      }
     },
     []
   );
 
   const addNote = useCallback(async (note: Note) => {
-    await saveNote(note);
-    setNotes((prev) => [...prev, note]);
+    try {
+      await saveNote(note);
+      setNotes((prev) => [...prev, note]);
+    } catch (error) {
+      console.error("Failed to save note:", error);
+    }
   }, []);
 
   const removeNote = useCallback(async (id: string) => {
-    await deleteNote(id);
-    setNotes((prev) => prev.filter((note) => note.id !== id));
+    try {
+      await deleteNote(id);
+      setNotes((prev) => prev.filter((note) => note.id !== id));
+    } catch (error) {
+      console.error("Failed to delete note:", error);
+    }
   }, []);
 
   return {
@@ -74,6 +111,7 @@ export function useStorage() {
     addCanvasItem,
     removeCanvasItem,
     updateItemPosition,
+    updateItem,
     addNote,
     removeNote,
     isLoading,

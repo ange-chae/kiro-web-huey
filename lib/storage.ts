@@ -116,6 +116,28 @@ export async function updateCanvasItemPosition(
   });
 }
 
+export async function updateCanvasItem(
+  id: string,
+  updates: Partial<Omit<CanvasItem, "id">>
+): Promise<void> {
+  if (typeof window === "undefined") return;
+  const db = await initDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("canvasItems", "readwrite");
+    const store = tx.objectStore("canvasItems");
+    const getReq = store.get(id);
+    getReq.onsuccess = () => {
+      const item = getReq.result;
+      if (item) {
+        Object.assign(item, updates);
+        store.put(item);
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
 export async function saveNote(note: Note): Promise<void> {
   if (typeof window === "undefined") return;
   const db = await initDB();

@@ -14,6 +14,7 @@ export default function Home() {
     addCanvasItem,
     removeCanvasItem,
     updateItemPosition,
+    updateItem,
     addNote,
     removeNote,
     isLoading,
@@ -57,6 +58,7 @@ export default function Home() {
             onAddItem={addCanvasItem}
             onRemoveItem={removeCanvasItem}
             onUpdatePosition={updateItemPosition}
+            onUpdateItem={updateItem}
           />
         </div>
       </main>

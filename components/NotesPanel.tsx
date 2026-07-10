@@ -2,19 +2,12 @@
 
 import { useState } from "react";
 import { Note } from "@/lib/storage";
+import { getDaysUntil } from "@/lib/dates";
 
 interface NotesPanelProps {
   notes: Note[];
   onAddNote: (note: Note) => void;
   onDeleteNote: (id: string) => void;
-}
-
-function getDaysUntil(dateStr: string): number {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const deadline = new Date(dateStr);
-  deadline.setHours(0, 0, 0, 0);
-  return Math.ceil((deadline.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
 
 function getUrgencyColor(daysUntil: number): string {

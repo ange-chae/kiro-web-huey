@@ -34,5 +34,5 @@
     "source /root/.nvm/nvm.sh && cd /projects/sandbox/kiro-web-huey && npm run build"
   ],
   "blocked_reason": null,
-  "findings": "Build succeeded with no TypeScript errors. All 11 files created/modified. Static export generates correctly. The layout.tsx was left as a server component (no 'use client') since it only wraps children and imports CSS - this is the correct Next.js pattern. Page.tsx and all components under components/ and hooks/ use 'use client'. IndexedDB operations are guarded with typeof window checks. The app compiles to 4.31 kB page JS + 107 kB first load."
+  "findings": "Build succeeded with no TypeScript errors. All 11 files created/modified. Static export generates correctly. The layout.tsx was left as a server component (no 'use client') since it only wraps children and imports CSS - this is the correct Next.js pattern. Page.tsx and all components under components/ and hooks/ use 'use client'. IndexedDB operations are guarded with typeof window checks. The app compiles to 4.6 kB page JS + 107 kB first load. Post-review fixes applied: atomic color swatch updates via updateCanvasItem, try/catch on all IndexedDB mutations, incremental object URL management, shared getDaysUntil utility in lib/dates.ts, and hydration flash comment in useViewMode."
 }

@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Remove existing Next.js boilerplate, set up PHP project structure, create SQLite database schema, and implement database connection utilities. Create the new branch for development.",
+  "status": "in_progress",
+  "steps": [
+    "Create a new git branch named 'feat/huey-workspace' from main",
+    "Remove all Next.js files: app/, public/, package.json, package-lock.json, next.config.ts, tsconfig.json, eslint.config.mjs, postcss.config.mjs, AGENTS.md, CLAUDE.md",
+    "Update .gitignore to be PHP-appropriate: ignore db/*.sqlite, uploads/* (but keep uploads/.gitkeep), .env, vendor/",
+    "Create directory structure: api/, includes/, db/, assets/, uploads/",
+    "Create uploads/.gitkeep as empty file",
+    "Create db/schema.sql with the database schema: notes table (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, content TEXT, deadline TEXT, updated_at TEXT DEFAULT CURRENT_TIMESTAMP) and moodboard_items table (id INTEGER PRIMARY KEY AUTOINCREMENT, note_id INTEGER, item_type TEXT NOT NULL CHECK(item_type IN ('image','color_palette')), asset_path_or_value TEXT NOT NULL, pos_x INTEGER DEFAULT 0, pos_y INTEGER DEFAULT 0, width INTEGER DEFAULT 200, height INTEGER DEFAULT 200, FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE). Use SQLite-compatible syntax (no ENUM, no AUTO_INCREMENT - use AUTOINCREMENT, no ON UPDATE for timestamps).",
+    "Create db/migrate.php - a PHP script that reads schema.sql and executes it against a SQLite database file at db/huey.sqlite. Include logic to only create tables if they don't exist (use CREATE TABLE IF NOT EXISTS in schema.sql).",
+    "Create includes/db.php - a singleton-pattern function get_db() that returns a PDO connection to db/huey.sqlite with ERRMODE_EXCEPTION and FETCH_ASSOC defaults. Enable WAL mode and foreign keys.",
+    "Create a new README.md describing the project, setup instructions, and how to run the dev server",
+    "Run php -l on all created PHP files to verify syntax",
+    "Run php db/migrate.php to verify database creation works"
+  ],
+  "acceptance_criteria": [
+    "All Next.js files are removed from the repository",
+    "New directory structure exists: api/, includes/, db/, assets/, uploads/",
+    "Running 'php db/migrate.php' successfully creates db/huey.sqlite with both tables",
+    "Running 'php -l includes/db.php' and 'php -l db/migrate.php' show no syntax errors",
+    "A new git branch 'feat/huey-workspace' exists with these changes committed"
+  ],
+  "verification": [
+    "php -l includes/db.php",
+    "php -l db/migrate.php",
+    "php db/migrate.php && sqlite3 db/huey.sqlite '.tables' && sqlite3 db/huey.sqlite '.schema notes' && sqlite3 db/huey.sqlite '.schema moodboard_items'"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

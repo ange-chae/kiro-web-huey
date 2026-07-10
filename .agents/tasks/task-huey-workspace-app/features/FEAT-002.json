@@ -1,0 +1,34 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Build the complete PHP REST API backend with CRUD endpoints for notes, moodboard items, and image uploads. All endpoints return JSON, use PDO prepared statements, and handle errors gracefully.",
+  "status": "pending",
+  "steps": [
+    "Create api/notes.php - handles GET (list all or single by ?id=), POST (create note with title, content, deadline), PUT (update note by id), DELETE (delete note by id). Return JSON responses with appropriate HTTP status codes. Use includes/db.php for database access.",
+    "Create api/moodboard.php - handles GET (list items, optionally filtered by ?note_id=), POST (create item with note_id, item_type, asset_path_or_value, pos_x, pos_y, width, height), PUT (update item position/size by id - support partial updates for pos_x, pos_y, width, height), DELETE (delete item by id). Return JSON responses.",
+    "Create api/upload.php - handles POST multipart file upload. Validate: only image/jpeg, image/png, image/webp mime types allowed; max 5MB file size. Generate unique filename (use uniqid or uuid), move to uploads/ directory. Return JSON with the file path on success. Return error JSON with 400/413 status on validation failure.",
+    "Add a simple router/request method detection pattern at the top of each API file: read REQUEST_METHOD, parse php://input for PUT/POST JSON bodies, route to appropriate handler function.",
+    "Ensure all API endpoints set Content-Type: application/json header",
+    "Ensure the notes endpoint updates the updated_at field on PUT operations",
+    "Run php -l on all api/*.php files to verify syntax"
+  ],
+  "acceptance_criteria": [
+    "All api/*.php files pass php -l syntax check",
+    "POST /api/notes.php with JSON body {title, content, deadline} creates a note and returns it with id",
+    "GET /api/notes.php returns a JSON array of all notes",
+    "PUT /api/notes.php with JSON body {id, title, content, deadline} updates the note",
+    "DELETE /api/notes.php with JSON body {id} deletes the note",
+    "POST /api/moodboard.php creates a moodboard item and returns it with id",
+    "GET /api/moodboard.php?note_id=1 returns items for that note",
+    "PUT /api/moodboard.php with {id, pos_x, pos_y} updates item position",
+    "POST /api/upload.php with multipart image upload saves file and returns path",
+    "Upload endpoint rejects non-image files with 400 status",
+    "Upload endpoint rejects files over 5MB with 413 status"
+  ],
+  "verification": [
+    "find api/ -name '*.php' -exec php -l {} \\;",
+    "Start PHP server and test: php -S localhost:8001 & sleep 1 && curl -s -X POST -H 'Content-Type: application/json' -d '{\"title\":\"Test Note\",\"content\":\"Hello\",\"deadline\":\"2025-12-31\"}' http://localhost:8001/api/notes.php && curl -s http://localhost:8001/api/notes.php && kill %1"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

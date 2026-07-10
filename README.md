@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Huey - Creative Workspace for Student Artists
 
-## Getting Started
+Huey is a web-based creative workspace designed for student artists. It provides tools for managing project notes, deadlines, and visual moodboards in a single, intuitive interface.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Create and manage project notes with deadlines
+- Build visual moodboards with images and color palettes
+- Drag-and-drop interface for organizing moodboard items
+- Simple, responsive design powered by Bootstrap
+
+## Requirements
+
+- PHP 8.0 or higher
+- SQLite 3 with PDO extension enabled
+- GD and fileinfo PHP extensions (for image uploads)
+
+## Setup
+
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   cd kiro-web-huey
+   ```
+
+2. Initialize the database:
+   ```bash
+   php db/migrate.php
+   ```
+
+3. Start the development server:
+   ```bash
+   php -S localhost:8000
+   ```
+
+4. Open your browser and navigate to `http://localhost:8000`
+
+## Project Structure
+
+```
+kiro-web-huey/
+├── index.php          # Main application entry point
+├── api/               # REST API endpoints
+│   ├── notes.php      # Notes CRUD operations
+│   ├── moodboard.php  # Moodboard items CRUD operations
+│   └── upload.php     # Image upload handler
+├── includes/          # Shared PHP utilities
+│   └── db.php         # Database connection helper
+├── db/                # Database files
+│   ├── schema.sql     # Database schema definition
+│   ├── migrate.php    # Database migration script
+│   └── huey.sqlite    # SQLite database (auto-generated)
+├── assets/            # Static assets (CSS, JS)
+│   ├── app.css        # Custom styles
+│   └── app.js         # Application JavaScript
+└── uploads/           # User-uploaded images
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Development
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The application uses PHP's built-in web server for development. No build tools or package managers are required.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Database
 
-## Learn More
+The application uses SQLite for data storage. The database file is automatically created when you run the migration script. To reset the database, delete `db/huey.sqlite` and run `php db/migrate.php` again.
 
-To learn more about Next.js, take a look at the following resources:
+### API Endpoints
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+All API endpoints return JSON responses and are located in the `api/` directory.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## License
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT

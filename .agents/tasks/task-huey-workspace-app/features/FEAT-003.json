@@ -1,0 +1,36 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Build the complete frontend single-page application with Bootstrap layout, toggleable split-screen (Notes Only, Dual View, Moodboard Only), notes panel with deadline tracking, and moodboard canvas with drag-and-drop image/color placement. Wire everything to the PHP API endpoints via fetch().",
+  "status": "pending",
+  "steps": [
+    "Create index.php - the main HTML page. Include: Bootstrap 5 CSS/JS from CDN (https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css and bundle.min.js), link to assets/app.css and assets/app.js. Structure: fixed navbar at top with app title and view toggle button group (Notes Only, Dual View, Moodboard Only), main content area with two resizable panes (notes-panel and moodboard-panel).",
+    "Create assets/app.css - Custom styles: split-pane layout using CSS flexbox, .notes-only hides moodboard and gives notes 100% width, .moodboard-only hides notes and gives moodboard 100% width, .dual-view gives each 50%. Style the moodboard canvas as a relative-positioned container with min-height. Style draggable items with position:absolute, cursor:move, will-change:transform. Style color swatches as colored blocks. Add smooth transitions for view switching.",
+    "Create assets/app.js - Main application JavaScript (vanilla, no frameworks). Implement these modules/sections: (A) ViewManager - handles toggle button clicks, applies CSS classes to switch layouts, persists last view choice to localStorage. (B) NotesManager - fetches notes from API, renders note list in sidebar, provides form to create/edit notes (title, content, deadline fields), saves via fetch POST/PUT, deletes via fetch DELETE, shows deadline list/calendar view. (C) MoodboardManager - fetches moodboard items for selected note, renders them as absolutely-positioned elements on the canvas, handles drag-and-drop repositioning (mousedown/mousemove/mouseup), saves position updates via fetch PUT with debounce (800ms auto-save). (D) ImageUploader - implements drag-and-drop from desktop (dragover/drop events on moodboard canvas), reads dropped files, validates client-side (type and size), uploads via fetch to api/upload.php, creates moodboard item with returned path. (E) ColorSwatchTool - provides a button to add color swatch, shows hex color input (default #FF6B6B), creates a colored div block on the canvas that can be dragged, saves as moodboard item with item_type='color_palette'. (F) AutoSave - debounced save (800ms) that fires on any drag-end or input change, sends position/content updates to API.",
+    "In the notes panel, include: a list of existing notes (clickable to select), a form with fields for title (text input), content (textarea), and deadline (date input), save/delete buttons. When a note is selected, its moodboard items load in the moodboard panel.",
+    "In the moodboard panel, include: the canvas container (position:relative, overflow:auto), a toolbar with 'Add Color Swatch' button and a file input button for adding images (alternative to drag-drop). Each moodboard item rendered as an absolutely-positioned div with its image or color background.",
+    "Implement responsive behavior: on screens < 768px, default to single-pane view with tab switching instead of side-by-side.",
+    "Add a deadline display section in the notes panel that shows upcoming deadlines sorted by date with visual indicators (overdue in red, upcoming in yellow, future in green).",
+    "Run php -l index.php to verify PHP syntax of the entry point"
+  ],
+  "acceptance_criteria": [
+    "index.php loads in browser showing the full application UI with navbar and two panes",
+    "Toggle buttons switch between Notes Only, Dual View, and Moodboard Only layouts without page reload",
+    "View preference persists in localStorage across page refreshes",
+    "Notes can be created, listed, edited, and deleted through the UI",
+    "Deadline field is visible and deadlines are displayed in a sorted list",
+    "Dragging an image file from desktop onto the moodboard canvas uploads it and places it on the canvas",
+    "Color swatch button creates a draggable color block with customizable hex color",
+    "All moodboard items (images and color swatches) can be freely dragged to new positions on the canvas",
+    "Position changes auto-save within 800ms of drag-end",
+    "Selecting a different note loads that note's moodboard items",
+    "The UI is responsive and usable on mobile viewport widths"
+  ],
+  "verification": [
+    "php -l index.php",
+    "Start server and verify page loads: php -S localhost:8002 & sleep 1 && curl -s http://localhost:8002/ | grep -c 'bootstrap' && curl -s http://localhost:8002/ | grep -c 'app.js' && kill %1",
+    "Verify all static assets are accessible: php -S localhost:8002 & sleep 1 && curl -s -o /dev/null -w '%{http_code}' http://localhost:8002/assets/app.js && curl -s -o /dev/null -w '%{http_code}' http://localhost:8002/assets/app.css && kill %1"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

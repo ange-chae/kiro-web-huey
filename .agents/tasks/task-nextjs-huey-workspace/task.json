@@ -1,0 +1,7 @@
+{
+  "task_id": "task-nextjs-huey-workspace",
+  "task_description": "Replace the existing vanilla HTML/CSS/JS app with a complete Next.js + Tailwind CSS + TypeScript application implementing a unified workspace for college student artists. Features a toggleable split-screen layout with a notes panel (deadline tracking) and a moodboard canvas (drag-and-drop images and color swatches), all persisted client-side via IndexedDB and localStorage.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

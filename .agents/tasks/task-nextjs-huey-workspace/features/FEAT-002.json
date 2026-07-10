@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Implement the complete Huey Workspace application: toggleable split-screen layout with Notes Panel and Moodboard Canvas, drag-and-drop image/color placement, deadline tracking, and client-side persistence via IndexedDB and localStorage. All components use 'use client' directive.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create lib/storage.ts - IndexedDB utility module: open/create database 'huey-workspace' with object stores for 'canvasItems' (images with blob data, x/y coordinates, dimensions) and 'notes' (text entries with timestamps). Export async functions: initDB(), saveCanvasItem(), getCanvasItems(), deleteCanvasItem(), updateCanvasItemPosition(), saveNote(), getNotes(), deleteNote(). Also include localStorage helpers for view preferences.",
     "Create hooks/useStorage.ts - Custom React hook that wraps the IndexedDB utilities. Manages state for canvas items and notes. Provides add/remove/update functions. Handles initial data loading on mount with useEffect.",

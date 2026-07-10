@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Build the complete PHP REST API backend with CRUD endpoints for notes, moodboard items, and image uploads. All endpoints return JSON, use PDO prepared statements, and handle errors gracefully.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create api/notes.php - handles GET (list all or single by ?id=), POST (create note with title, content, deadline), PUT (update note by id), DELETE (delete note by id). Return JSON responses with appropriate HTTP status codes. Use includes/db.php for database access.",
     "Create api/moodboard.php - handles GET (list items, optionally filtered by ?note_id=), POST (create item with note_id, item_type, asset_path_or_value, pos_x, pos_y, width, height), PUT (update item position/size by id - support partial updates for pos_x, pos_y, width, height), DELETE (delete item by id). Return JSON responses.",

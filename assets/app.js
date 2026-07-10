@@ -13,12 +13,14 @@ class StorageManager {
         this.DB_VERSION = 1;
         this.db = null;
         this._saveTimer = null;
+        this._pendingSave = null;
         this._saveDelay = 30; // debounce delay in ms (under 50ms target)
     }
 
     async init() {
         await this._openDB();
         this._checkStorageQuota();
+        await this.reconcileOrphanedBlobs();
     }
 
     _openDB() {
@@ -73,9 +75,24 @@ class StorageManager {
         if (this._saveTimer) {
             clearTimeout(this._saveTimer);
         }
+        this._pendingSave = { key, value };
         this._saveTimer = setTimeout(() => {
             this.saveToLocal(key, value);
+            this._pendingSave = null;
+            this._saveTimer = null;
         }, this._saveDelay);
+    }
+
+    // Flush any pending debounced save synchronously (for beforeunload)
+    flushPendingSave() {
+        if (this._saveTimer) {
+            clearTimeout(this._saveTimer);
+            this._saveTimer = null;
+        }
+        if (this._pendingSave) {
+            this.saveToLocal(this._pendingSave.key, this._pendingSave.value);
+            this._pendingSave = null;
+        }
     }
 
     // IndexedDB image operations
@@ -89,7 +106,11 @@ class StorageManager {
             const store = tx.objectStore(this.STORE_NAME);
             const request = store.put({ id: id, data: dataUrl });
 
-            request.onsuccess = () => resolve();
+            request.onsuccess = () => {
+                // Check storage quota after each image save
+                this._checkStorageQuota();
+                resolve();
+            };
             request.onerror = (event) => {
                 console.error('IndexedDB save error:', event.target.error);
                 this._showStorageWarning();
@@ -144,6 +165,39 @@ class StorageManager {
             request.onsuccess = (event) => resolve(event.target.result || []);
             request.onerror = (event) => reject(event.target.error);
         });
+    }
+
+    // Get all IndexedDB blob keys
+    async getAllBlobIds() {
+        return new Promise((resolve, reject) => {
+            if (!this.db) {
+                reject(new Error('IndexedDB not initialized'));
+                return;
+            }
+            const tx = this.db.transaction(this.STORE_NAME, 'readonly');
+            const store = tx.objectStore(this.STORE_NAME);
+            const request = store.getAllKeys();
+
+            request.onsuccess = (event) => resolve(event.target.result || []);
+            request.onerror = (event) => reject(event.target.error);
+        });
+    }
+
+    // Remove orphaned blobs that have no matching metadata in localStorage
+    async reconcileOrphanedBlobs() {
+        try {
+            const blobIds = await this.getAllBlobIds();
+            const items = this.loadFromLocal('huey-moodboard-items', []);
+            const metadataIds = new Set(items.filter(i => i.imageId).map(i => i.imageId));
+
+            for (const blobId of blobIds) {
+                if (!metadataIds.has(blobId)) {
+                    await this.deleteImage(blobId);
+                }
+            }
+        } catch (e) {
+            console.error('Blob reconciliation error:', e);
+        }
     }
 
     // Storage quota check
@@ -262,6 +316,13 @@ class MoodboardManager {
     }
 
     _handleImageDrop(file, dropEvent) {
+        // Reject files over 5MB source size
+        const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+        if (file.size > MAX_FILE_SIZE) {
+            alert('Image is too large (max 5MB). Please use a smaller image.');
+            return;
+        }
+
         const reader = new FileReader();
         reader.onload = async (e) => {
             const dataUrl = e.target.result;
@@ -270,8 +331,11 @@ class MoodboardManager {
             const x = ((dropEvent.clientX - rect.left) / rect.width) * 100;
             const y = ((dropEvent.clientY - rect.top) / rect.height) * 100;
 
+            // Resize image before storing to limit storage footprint
+            const resizedDataUrl = await this._resizeImage(dataUrl, 1200, 1200);
+
             // Save image data to IndexedDB
-            await this.storage.saveImage(id, dataUrl);
+            await this.storage.saveImage(id, resizedDataUrl);
 
             // Create item metadata
             const item = { id, type: 'image', x, y, imageId: id };
@@ -279,10 +343,44 @@ class MoodboardManager {
             this._saveItems();
 
             // Render the element
-            this._renderImageItem(item, dataUrl);
+            this._renderImageItem(item, resizedDataUrl);
             this._updateEmptyState();
         };
         reader.readAsDataURL(file);
+    }
+
+    // Resize image using an offscreen canvas to cap dimensions
+    _resizeImage(dataUrl, maxWidth, maxHeight) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                let { width, height } = img;
+
+                // Only resize if exceeds max dimensions
+                if (width <= maxWidth && height <= maxHeight) {
+                    resolve(dataUrl);
+                    return;
+                }
+
+                const ratio = Math.min(maxWidth / width, maxHeight / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                // Use JPEG for photos (smaller), fallback quality 0.8
+                resolve(canvas.toDataURL('image/jpeg', 0.8));
+            };
+            img.onerror = () => {
+                // If resize fails, use original
+                resolve(dataUrl);
+            };
+            img.src = dataUrl;
+        });
     }
 
     addColorSwatch(color, x, y) {
@@ -313,6 +411,18 @@ class MoodboardManager {
         img.alt = 'Moodboard image';
         el.appendChild(img);
 
+        // Delete button
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn-delete moodboard-item-delete';
+        deleteBtn.title = 'Remove item';
+        deleteBtn.setAttribute('aria-label', 'Remove item');
+        deleteBtn.innerHTML = '&times;';
+        deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this._deleteItem(item.id, el);
+        });
+        el.appendChild(deleteBtn);
+
         this._makeDraggable(el, item);
         this.canvas.appendChild(el);
     }
@@ -329,8 +439,43 @@ class MoodboardManager {
         swatch.style.backgroundColor = item.color;
         el.appendChild(swatch);
 
+        // Delete button
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn-delete moodboard-item-delete';
+        deleteBtn.title = 'Remove item';
+        deleteBtn.setAttribute('aria-label', 'Remove item');
+        deleteBtn.innerHTML = '&times;';
+        deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this._deleteItem(item.id, el);
+        });
+        el.appendChild(deleteBtn);
+
         this._makeDraggable(el, item);
         this.canvas.appendChild(el);
+    }
+
+    async _deleteItem(id, el) {
+        // Remove from items array
+        const item = this.items.find(i => i.id === id);
+        this.items = this.items.filter(i => i.id !== id);
+        this._saveItems();
+
+        // Remove image blob from IndexedDB if it's an image
+        if (item && item.type === 'image' && item.imageId) {
+            try {
+                await this.storage.deleteImage(item.imageId);
+            } catch (e) {
+                console.error('Error deleting image blob:', e);
+            }
+        }
+
+        // Remove DOM element
+        if (el && el.parentNode) {
+            el.parentNode.removeChild(el);
+        }
+
+        this._updateEmptyState();
     }
 
     _makeDraggable(el, item) {
@@ -623,6 +768,11 @@ class HueyApp {
 
             this.colorSwatchTool = new ColorSwatchTool(this.moodboardManager);
             this.colorSwatchTool.init();
+
+            // Flush any pending debounced saves on tab close to prevent data loss
+            window.addEventListener('beforeunload', () => {
+                this.storageManager.flushPendingSave();
+            });
 
         } catch (error) {
             console.error('Huey App initialization error:', error);

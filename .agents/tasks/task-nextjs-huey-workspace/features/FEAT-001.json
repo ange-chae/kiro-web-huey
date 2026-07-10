@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Remove all existing vanilla HTML/CSS/JS files and scaffold a new Next.js + Tailwind CSS + TypeScript project in the same directory. This replaces the entire old application.",
+  "status": "completed",
+  "steps": [
+    "Remove old files: index.html, assets/app.css, assets/app.js, assets/ directory, and the old README.md",
+    "Initialize a new Next.js project with TypeScript and Tailwind CSS using create-next-app (with --yes flags, App Router, Tailwind CSS, TypeScript, ESLint, no src/ directory, import alias @/*)",
+    "Since create-next-app needs an empty or new directory, scaffold in a temp location then move files into the repo root, or manually create the Next.js structure with proper package.json, tsconfig.json, next.config.ts, tailwind.config.ts, postcss.config.mjs, app/layout.tsx, app/page.tsx, app/globals.css",
+    "Update .gitignore to include Next.js-specific entries (.next/, out/, next-env.d.ts, etc.)",
+    "Write a new README.md describing the Huey Workspace project",
+    "Run npm install to verify dependencies install correctly",
+    "Run npm run build to verify the scaffold compiles without errors"
+  ],
+  "acceptance_criteria": [
+    "No old files remain (index.html, assets/ directory are gone)",
+    "package.json exists with next, react, react-dom, typescript, tailwindcss dependencies",
+    "tsconfig.json exists with proper Next.js TypeScript config",
+    "tailwind.config.ts exists and includes content paths for app/ and components/",
+    "app/layout.tsx and app/page.tsx exist as valid Next.js App Router entry points",
+    "npm run build succeeds without errors"
+  ],
+  "verification": [
+    "source /root/.nvm/nvm.sh && cd /projects/sandbox/kiro-web-huey && npm run build"
+  ],
+  "blocked_reason": null,
+  "findings": "Scaffolded manually without create-next-app. Used Next.js 15.5.20, React 19, Tailwind CSS 3.4. Build produces static export to out/ directory. next.config.ts has output: 'export' for static site generation since no server routes needed."
+}

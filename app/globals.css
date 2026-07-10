@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .canvas-item {
+    cursor: grab;
+  }
+
+  .canvas-item.dragging {
+    cursor: grabbing;
+    opacity: 0.8;
+  }
+}
+
+/* Smooth transitions for view mode changes */
+.view-transition {
+  transition: all 0.3s ease-in-out;
+}

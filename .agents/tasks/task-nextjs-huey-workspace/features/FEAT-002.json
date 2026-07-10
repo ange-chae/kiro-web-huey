@@ -1,0 +1,38 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Implement the complete Huey Workspace application: toggleable split-screen layout with Notes Panel and Moodboard Canvas, drag-and-drop image/color placement, deadline tracking, and client-side persistence via IndexedDB and localStorage. All components use 'use client' directive.",
+  "status": "completed",
+  "steps": [
+    "Create lib/storage.ts - IndexedDB utility module: open/create database 'huey-workspace' with object stores for 'canvasItems' (images with blob data, x/y coordinates, dimensions) and 'notes' (text entries with timestamps). Export async functions: initDB(), saveCanvasItem(), getCanvasItems(), deleteCanvasItem(), updateCanvasItemPosition(), saveNote(), getNotes(), deleteNote(). Also include localStorage helpers for view preferences.",
+    "Create hooks/useStorage.ts - Custom React hook that wraps the IndexedDB utilities. Manages state for canvas items and notes. Provides add/remove/update functions. Handles initial data loading on mount with useEffect.",
+    "Create hooks/useViewMode.ts - Custom React hook managing the current view mode ('notes' | 'dual' | 'moodboard'). Persists to localStorage on change. Reads from localStorage on mount. Returns [viewMode, setViewMode].",
+    "Create components/Toolbar.tsx - Top navigation toolbar with 'use client'. Contains: app title/logo area, three Tailwind-styled toggle buttons (Notes Only, Dual View, Moodboard Only) using the useViewMode hook. Active button uses distinct bg color. Responsive design with flex layout.",
+    "Create components/NotesPanel.tsx - Notes panel component with 'use client'. Features: textarea for note entry, list of saved notes with timestamps, date-picker input for adding deadlines, display of upcoming deadlines sorted by date with visual urgency indicators (red/orange/yellow based on proximity). Uses Tailwind slate UI styling (bg-slate-50, border-slate-200, etc.).",
+    "Create components/MoodboardCanvas.tsx - Moodboard canvas component with 'use client'. Features: absolute-positioned container as the canvas boundary, drag-and-drop zone that accepts image files from file manager (onDragOver/onDrop handlers), converts dropped images to object URLs via URL.createObjectURL and stores blobs in IndexedDB, renders placed images at their saved x/y coordinates, allows repositioning items by dragging within canvas (track mousedown/mousemove/mouseup or pointer events), updates coordinates on drag-end.",
+    "Create components/ColorSwatch.tsx - Color swatch tool component with 'use client'. Features: button to add a new color swatch to the canvas, color input picker (type='color') to adjust the swatch color, draggable colored div that can be positioned on the canvas, stores color hex value and position in IndexedDB alongside image items.",
+    "Create components/DeadlineAlert.tsx - Deadline alert component with 'use client'. Displays prominently when deadlines are approaching (within 3 days = urgent red, within 7 days = warning orange). Shows a mascot character (can be an emoji or SVG) with different states: happy (no urgent deadlines), concerned (approaching), alarmed (overdue). Positioned at top of workspace or as overlay.",
+    "Update app/globals.css - Include Tailwind directives (@tailwind base/components/utilities) plus any custom styles needed for the canvas drag interactions (cursor styles, transition classes).",
+    "Update app/layout.tsx - Root layout with 'use client' if needed for providers, or keep as server component wrapping client children. Include proper metadata (title: 'Huey Workspace', description). Import globals.css.",
+    "Update app/page.tsx - Main page component with 'use client'. Orchestrates the full layout: renders Toolbar at top, then a flex container that conditionally shows NotesPanel and/or MoodboardCanvas based on viewMode. Uses conditional Tailwind classes: hidden, w-full, md:w-1/2 for responsive split. Initializes storage hook and passes data/handlers to child components.",
+    "Ensure all interactive components have the 'use client' directive at the top of the file",
+    "Run npm run build to verify everything compiles correctly with no TypeScript errors"
+  ],
+  "acceptance_criteria": [
+    "Three view modes work: Notes Only shows only NotesPanel (full width), Moodboard Only shows only MoodboardCanvas (full width), Dual View shows both side by side (each w-1/2 on md+ screens)",
+    "View mode persists in localStorage and is restored on page load",
+    "Users can drag image files from file manager onto the moodboard canvas and they render at the drop position",
+    "Images persist in IndexedDB and reload on page refresh",
+    "Canvas items can be repositioned by dragging within the canvas boundary",
+    "Color swatches can be added via the color swatch tool with adjustable hex color",
+    "Notes can be created, viewed, and deleted in the notes panel",
+    "Deadlines can be added via date picker and display with urgency-based color coding",
+    "A mascot element shows different states based on deadline proximity",
+    "npm run build succeeds with no errors"
+  ],
+  "verification": [
+    "source /root/.nvm/nvm.sh && cd /projects/sandbox/kiro-web-huey && npm run build"
+  ],
+  "blocked_reason": null,
+  "findings": "Build succeeded with no TypeScript errors. All 11 files created/modified. Static export generates correctly. The layout.tsx was left as a server component (no 'use client') since it only wraps children and imports CSS - this is the correct Next.js pattern. Page.tsx and all components under components/ and hooks/ use 'use client'. IndexedDB operations are guarded with typeof window checks. The app compiles to 4.6 kB page JS + 107 kB first load. Post-review fixes applied: atomic color swatch updates via updateCanvasItem, try/catch on all IndexedDB mutations, incremental object URL management, shared getDaysUntil utility in lib/dates.ts, and hydration flash comment in useViewMode."
+}

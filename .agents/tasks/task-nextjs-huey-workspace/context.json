@@ -1,0 +1,33 @@
+{
+  "project_type": "Next.js App Router with React, TypeScript, and Tailwind CSS - client-side only workspace app",
+  "language": "TypeScript",
+  "build_system": "npm with Next.js CLI - uses `npx create-next-app` for scaffolding",
+  "test_framework": "None specified - verify via build success",
+  "build_command": "source /root/.nvm/nvm.sh && cd /projects/sandbox/kiro-web-huey && npm run build",
+  "test_command": "source /root/.nvm/nvm.sh && cd /projects/sandbox/kiro-web-huey && npm run build",
+  "verification_instructions": "1. Run `npm install` to install dependencies. 2. Run `npm run build` to verify production build succeeds with no TypeScript or compilation errors. 3. Optionally run `npm run lint` if configured.",
+  "snapshot_or_generated_files": "null - no snapshots or generated files checked in",
+  "setup_instructions": "1. source /root/.nvm/nvm.sh (to get node/npm in path). 2. cd /projects/sandbox/kiro-web-huey. 3. npm install. 4. npm run build.",
+  "environment_constraints": "Must use `source /root/.nvm/nvm.sh` before any node/npm commands. Network mode is OPEN_INTERNET so npm install works. Node.js 22 available via nvm.",
+  "contribution_requirements": "Commit all changes to the feat/huey-workspace branch. Remove all old files (index.html, assets/, old README.md). All React components must use 'use client' directive since they rely on browser APIs (IndexedDB, localStorage, drag-and-drop).",
+  "key_patterns": "Next.js App Router structure: app/ directory with layout.tsx, page.tsx. Tailwind CSS for all styling. Custom React hooks for state management. IndexedDB for heavy data (images, coordinates). localStorage for UI preferences and text notes. No server-side routes needed.",
+  "relevant_files": [
+    "index.html (DELETE)",
+    "assets/app.css (DELETE)",
+    "assets/app.js (DELETE)",
+    "README.md (REWRITE)",
+    ".gitignore (UPDATE for Next.js)",
+    "package.json (CREATE)",
+    "tsconfig.json (CREATE)",
+    "tailwind.config.ts (CREATE)",
+    "next.config.ts (CREATE)",
+    "postcss.config.mjs (CREATE)",
+    "app/layout.tsx (CREATE)",
+    "app/page.tsx (CREATE)",
+    "app/globals.css (CREATE)",
+    "components/ (CREATE - UI components)",
+    "hooks/ (CREATE - custom React hooks)",
+    "lib/ (CREATE - IndexedDB and storage utilities)"
+  ],
+  "directory_structure": "Standard Next.js App Router: app/ for pages/layouts, components/ for reusable UI, hooks/ for custom hooks, lib/ for utilities, public/ for static assets"
+}

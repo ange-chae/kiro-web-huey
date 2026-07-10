@@ -33,5 +33,5 @@
     "Grep for DragEvent or dragover/drop event handlers in assets/app.js"
   ],
   "blocked_reason": null,
-  "findings": "All three files created successfully. Verification passed: Bootstrap CDN referenced (2 hits), localStorage used (8 occurrences), IndexedDB used (12 occurrences), drag-and-drop handlers present (7 occurrences), no server-side code exists. The app uses pointer events for smooth internal dragging rather than HTML5 drag API for repositioning."
+  "findings": "All three files created successfully. Verification passed: Bootstrap CDN referenced (2 hits), localStorage used (9 occurrences), IndexedDB used (15 occurrences), drag-and-drop handlers present (7 occurrences), no server-side code exists. The app uses pointer events for smooth internal dragging rather than HTML5 drag API for repositioning. Post-review fixes applied: (1) debouncedSave now uses per-key timers via Map to prevent concurrent saves from clobbering each other, flushPendingSave flushes all keys; (2) _resizeImage detects source MIME from data URL and outputs PNG for non-JPEG inputs to preserve transparency."
 }
